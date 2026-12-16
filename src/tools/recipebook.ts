@@ -135,7 +135,7 @@ export function registerRecipeBookTools(server: McpServer, client: TandoorClient
   registerStringTool(server, client, 'add_recipe_to_book', {
     title: 'Add recipe to book',
     annotations: CREATE,
-    description: 'Add a recipe to a recipe book. Required: book (id), recipe (id).',
+    description: 'Add a recipe to a recipe book. Required: book (id), recipe (id). On Tandoor 2.7.9 and later, only the book owner can add recipes; other users get a 404.',
     inputSchema: createBookEntryShape,
   }, handleCreateBookEntry);
 
