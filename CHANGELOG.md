@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## 3.5.3 / 2026-12-16
+
+### Fixed
+- **`create_inventory_location` works on Tandoor 2.7.9.** Every call failed with a Tandoor 500, because Tandoor 2.7.9 no longer accepts the household under `household` and reads only `household_id`. The tool now sends both, so Tandoor 2.6 keeps working.
+
+### Changed
+- **The `add_recipe_to_book` description now says who can add recipes.** On Tandoor 2.7.9 and later, only the book owner can add recipes, and other users get a 404. Tandoor made this change, not this server.
+- **Runtime dependency updates:** cross-spawn 7.1.2 (from 7.0.6), undici 8.14.1 (from 8.12.4) and express-rate-limit 8.7.6 (from 8.7.5). cross-spawn 7.1.2 includes the upstream fixes for 3 published Windows command and argument injection advisories. The server does not import cross-spawn. It is a dependency of `@modelcontextprotocol/sdk`, and only the SDK's stdio client uses it. This server does not use that client.
+
+### Notes
+- The nightly e2e run against the latest Tandoor had failed since Tandoor 2.7.9. The e2e tests pass on Tandoor 2.6.0 and 2.7.9.
+- Dev and CI-only updates: vitest and @vitest/coverage-v8 5.1.2, oxlint 1.97.0, @types/node 26.6.12, actions/setup-node 7.2.0, github/codeql-action 4.39.6 and sigstore/cosign-installer 4.1.4. They do not change the published package.
+
 ## 3.5.2 / 2026-11-25
 
 ### Fixed
