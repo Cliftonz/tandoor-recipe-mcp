@@ -98,7 +98,7 @@ describe('inventory locations', () => {
     expect(JSON.parse(await handleGetInventoryLocation(client(), { id: 2, format: 'full' }))).toEqual(freezer);
   });
 
-  it('creates a location in the household of the active user-space, sent as a bare id', async () => {
+  it('creates a location in the household of the active user-space, sent as both household and household_id', async () => {
     const sent = stubTandoor({
       'GET /api/user-space/all_personal/': [
         userSpace({ id: 8, space: 3, household: { id: 9, name: 'Other' } }),
@@ -110,7 +110,7 @@ describe('inventory locations', () => {
     expect(sent.at(-1)).toEqual({
       method: 'POST',
       path: '/api/inventory-location/',
-      body: { name: 'Freezer', is_freezer: true, household: 4 },
+      body: { name: 'Freezer', is_freezer: true, household: 4, household_id: 4 },
     });
     expect(out).toBe(`Inventory location created.\n\n${JSON.stringify(slimFreezer)}`);
   });
