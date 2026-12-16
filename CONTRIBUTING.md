@@ -44,7 +44,7 @@ Do the remaining steps by hand from the tagged commit (`git checkout vX.Y.Z`). R
 
 1. **Image.** Log in with `docker login ghcr.io`, then run `docker buildx build --platform linux/amd64,linux/arm64 --provenance=mode=max --sbom=true -t ghcr.io/cliftonz/tandoor-recipes-mcp:X.Y.Z -t ghcr.io/cliftonz/tandoor-recipes-mcp:latest --push .`. Leave out the `latest` tag for a prerelease. Note the pushed digest.
 2. **Sign.** Run `cosign sign --yes ghcr.io/cliftonz/tandoor-recipes-mcp@<digest>`. A local keyless signature uses your own identity, not the workflow's, so say so in the release notes.
-3. **Attest.** The mcpb provenance attestation comes from `actions/attest-build-provenance`, which runs only inside GitHub Actions. You cannot recreate it by hand. Ship the release without it and say so in the release notes.
+3. **Attest.** The provenance attestations for the release assets and the image come from `actions/attest-build-provenance`, which runs only inside GitHub Actions. You cannot recreate them by hand. Ship the release without them and without `tandoor-recipes-mcp.intoto.jsonl`, and say so in the release notes.
 4. **GitHub release.** Run `npm ci && npm run build`, `node scripts/pack-mcpb.js tandoor-recipes-mcp.mcpb`, `npm sbom --sbom-format cyclonedx --omit dev > tandoor-recipes-mcp.cdx.json` and `sha256sum tandoor-recipes-mcp.cdx.json tandoor-recipes-mcp.mcpb > SHA256SUMS`. Then run `gh release create vX.Y.Z --verify-tag --generate-notes --title vX.Y.Z tandoor-recipes-mcp.mcpb tandoor-recipes-mcp.cdx.json SHA256SUMS`. Add `--prerelease` for a prerelease.
 5. **MCP Registry (stable releases only).** Actions > Publish to MCP Registry > Run workflow, version X.Y.Z. The workflow waits for npm and GHCR to serve the version before it publishes.
 

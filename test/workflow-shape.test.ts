@@ -250,6 +250,7 @@ describe('release-gating workflow shape', () => {
   describe('GitHub release assets', () => {
     const MCPB = 'tandoor-recipes-mcp.mcpb';
     const SBOM = 'tandoor-recipes-mcp.cdx.json';
+    const PROVENANCE = 'tandoor-recipes-mcp.intoto.jsonl';
     let steps: any[];
     const named = (name: string) => stepIndex(steps, name);
 
@@ -269,20 +270,39 @@ describe('release-gating workflow shape', () => {
       expect(lines[1]).toContain(` ${SBOM}`);
     });
 
-    it('attaches the mcpb, SBOM and SHA256SUMS in both the prerelease and stable branches', () => {
+    it('attaches the mcpb, SBOM, SHA256SUMS and provenance bundle in both the prerelease and stable branches', () => {
       const lines = (steps[named('Create GitHub release')].run as string).split('\n').filter((l) => l.includes('gh release create'));
       expect(lines).toHaveLength(2);
       expect(lines.filter((l) => l.includes('--prerelease'))).toHaveLength(1);
       for (const line of lines) {
-        for (const asset of [MCPB, SBOM, 'SHA256SUMS']) expect(line).toContain(` ${asset}`);
+        for (const asset of [MCPB, SBOM, 'SHA256SUMS', PROVENANCE]) expect(line).toContain(` ${asset}`);
       }
     });
 
-    it('attests build provenance for the mcpb only when this run tags a release', () => {
-      const attest = steps[named('Attest mcpb build provenance')];
+    it('names the release provenance asset after the release asset attestation bundle', () => {
+      const attest = steps[named('Attest release asset provenance')];
+      const release = steps[named('Create GitHub release')];
+      expect(release.env.BUNDLE).toBe(`\${{ steps.${attest.id}.outputs.bundle-path }}`);
+      expect(release.run).toContain(`cp "$BUNDLE" ${PROVENANCE}`);
+    });
+
+    it('attests build provenance for the mcpb, SBOM and SHA256SUMS only when this run tags a release', () => {
+      const attest = steps[named('Attest release asset provenance')];
       expect(attest.uses).toMatch(/^actions\/attest-build-provenance@[0-9a-f]{40}$/);
-      expect(attest.with['subject-path']).toBe(MCPB);
+      expect((attest.with['subject-path'] as string).trim().split('\n')).toEqual([MCPB, SBOM, 'SHA256SUMS']);
       expect(attest.if).toMatch(/steps\.tagcheck\.outputs\.skip != 'true'/);
+    });
+
+    it('attests build provenance for the pushed image digest and pushes it to the registry', () => {
+      const assets = steps[named('Attest release asset provenance')];
+      const image = steps[named('Attest Docker image provenance')];
+      expect(image.uses).toBe(assets.uses);
+      expect(image.with).toEqual({
+        'subject-name': 'ghcr.io/cliftonz/tandoor-recipes-mcp',
+        'subject-digest': `\${{ steps.${steps[named('Push Docker image')].id}.outputs.digest }}`,
+        'push-to-registry': true,
+      });
+      expect(image.if).toMatch(/steps\.tagcheck\.outputs\.skip != 'true'/);
     });
   });
 

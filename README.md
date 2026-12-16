@@ -77,6 +77,45 @@ Other ways to get it:
 - **MCP Registry:** listed as `io.github.Cliftonz/tandoor-recipe-mcp` in the [MCP Registry](https://registry.modelcontextprotocol.io), with the npm package, the `.mcpb` file and the Docker image.
 - **Claude Code plugin and Codex plugin:** see [Configure](#configure).
 
+### Verify a release
+
+The `release.yml` workflow signs or attests every release artifact. Run the commands for what you downloaded.
+
+To verify the npm package, run this in a project that installs it:
+
+```bash
+npm audit signatures
+```
+
+To verify the desktop extension, run this in the folder that holds the downloaded `.mcpb`:
+
+```bash
+gh attestation verify tandoor-recipes-mcp.mcpb --repo Cliftonz/tandoor-recipe-mcp
+```
+
+For releases after 3.5.3, you can also verify the SBOM and the checksums file:
+
+```bash
+gh attestation verify tandoor-recipes-mcp.cdx.json --repo Cliftonz/tandoor-recipe-mcp
+gh attestation verify SHA256SUMS --repo Cliftonz/tandoor-recipe-mcp
+```
+
+To verify the Docker image, replace `X.Y.Z` with the version:
+
+```bash
+cosign verify ghcr.io/cliftonz/tandoor-recipes-mcp:X.Y.Z \
+	--certificate-identity https://github.com/Cliftonz/tandoor-recipe-mcp/.github/workflows/release.yml@refs/heads/main \
+	--certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+For releases after 3.5.3, the image also has a GitHub attestation:
+
+```bash
+gh attestation verify oci://ghcr.io/cliftonz/tandoor-recipes-mcp:X.Y.Z --repo Cliftonz/tandoor-recipe-mcp
+```
+
+Releases after 3.5.3 also attach `tandoor-recipes-mcp.intoto.jsonl`, the signed provenance for the `.mcpb`, the SBOM, and `SHA256SUMS`.
+
 ## Configure
 
 1. In Tandoor: **Settings, API Tokens, Create new token**.
