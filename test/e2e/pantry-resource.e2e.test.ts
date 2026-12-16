@@ -47,9 +47,9 @@ async function readPantry(client: TandoorClient): Promise<any> {
     foods.peas = (await client.foodUnits.createFood({ name: `${tag}-peas` })).id;
     foods.rice = (await client.foodUnits.createFood({ name: `${tag}-rice`, food_onhand: true })).id;
     foods.salt = (await client.foodUnits.createFood({ name: `${tag}-salt`, food_onhand: true })).id;
-    freezerId = (await client.inventory.createLocation({ name: `${tag}-freezer`, is_freezer: true, household: householdId })).id;
+    freezerId = (await client.inventory.createLocation({ name: `${tag}-freezer`, is_freezer: true, household: householdId, household_id: householdId })).id;
     locations.push(freezerId);
-    shelfId = (await client.inventory.createLocation({ name: `${tag}-shelf`, is_freezer: false, household: householdId })).id;
+    shelfId = (await client.inventory.createLocation({ name: `${tag}-shelf`, is_freezer: false, household: householdId, household_id: householdId })).id;
     locations.push(shelfId);
     await client.inventory.createEntry({
       food: foods.peas,

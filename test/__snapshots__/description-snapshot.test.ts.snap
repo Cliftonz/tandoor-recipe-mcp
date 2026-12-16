@@ -7,7 +7,7 @@ exports[`tool description snapshot > descriptions match the recorded snapshot 1`
     "name": "add_inventory_item",
   },
   {
-    "description": "Add a recipe to a recipe book. Required: book (id), recipe (id).",
+    "description": "Add a recipe to a recipe book. Required: book (id), recipe (id). On Tandoor 2.7.9 and later, only the book owner can add recipes; other users get a 404.",
     "name": "add_recipe_to_book",
   },
   {

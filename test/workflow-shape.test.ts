@@ -535,3 +535,11 @@ describe('docker smoke workflow shape', () => {
     expect(run).toMatch(/skipped.*CHANGED.*false/);
   });
 });
+
+describe('dependabot config', () => {
+  it('groups all github/codeql-action actions so they update together', () => {
+    const config = parseYaml(readFileSync(path.join(REPO, '.github', 'dependabot.yml'), 'utf8'));
+    const actions = config.updates.find((u: any) => u['package-ecosystem'] === 'github-actions');
+    expect(Object.values(actions.groups).map((g: any) => g.patterns)).toContainEqual(['github/codeql-action/*']);
+  });
+});

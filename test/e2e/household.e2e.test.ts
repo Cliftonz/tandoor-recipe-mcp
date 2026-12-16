@@ -74,7 +74,7 @@ async function call(server: McpServer, name: string, args: Record<string, unknow
   });
 
   it('refuses to delete the household while an inventory location is in it, then deletes it once the location is gone', async () => {
-    locationId = (await client.inventory.createLocation({ name: `${tag}-shed`, household: householdId, is_freezer: false })).id;
+    locationId = (await client.inventory.createLocation({ name: `${tag}-shed`, household: householdId, household_id: householdId, is_freezer: false })).id;
     const res = await raw(server, 'delete_household', { id: householdId });
     expect(res.isError).toBe(true);
     expect(res.text).toContain(JSON.stringify({ user_spaces: [], inventory_locations: [{ id: locationId, name: `${tag}-shed` }] }));

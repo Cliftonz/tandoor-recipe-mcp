@@ -99,7 +99,8 @@ export async function handleCreateInventoryLocation(
   if (!household) {
     throw new Error('You are not in a household in this space. Create one with create_household and assign yourself with assign_household (household-space section, space owner only), or ask the space owner.');
   }
-  const body = { name: args.name, household: household.id, is_freezer: args.is_freezer };
+  // Tandoor 2.6 reads only household; 2.7.9 reads only household_id.
+  const body = { name: args.name, household: household.id, household_id: household.id, is_freezer: args.is_freezer };
   const r = await client.inventory.createLocation(body, { signal: ctx?.signal });
   return `Inventory location created.\n\n${emit(args.format === 'full' ? r : slimLocation(r))}`;
 }
