@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Tandoor
-  version: 0.0.0 (2.6.15)
+  version: 0.0.0 (2.7.9)
   x-logo:
     url: /static/assets/brand_logo.svg
     backgroundColor: '#FFFFFF'
@@ -9,32 +9,6 @@ info:
     href: /
   description: Tandoor API Docs
 paths:
-  /api-token-auth/:
-    post:
-      operationId: apiTokenAuthCreate
-      tags:
-      - api-token-auth
-      requestBody:
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/AuthToken'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/AuthToken'
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AuthToken'
-        required: true
-      security:
-      - ApiKeyAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthToken'
-          description: ''
   /api/access-token/:
     get:
       operationId: apiAccessTokenList
@@ -10950,22 +10924,6 @@ components:
       - model_name
       - name
       - updated_at
-    AuthToken:
-      type: object
-      properties:
-        username:
-          type: string
-          writeOnly: true
-        password:
-          type: string
-          writeOnly: true
-        token:
-          type: string
-          readOnly: true
-      required:
-      - password
-      - token
-      - username
     AutoMealPlan:
       type: object
       properties:
@@ -11178,9 +11136,12 @@ components:
         recipe:
           type: integer
         servings:
-          type: integer
-          maximum: 2147483647
-          minimum: -2147483648
+          type: number
+          format: double
+          maximum: 10000
+          minimum: -10000
+          exclusiveMaximum: true
+          exclusiveMinimum: true
           nullable: true
         rating:
           type: integer
@@ -12168,7 +12129,11 @@ components:
         is_freezer:
           type: boolean
         household:
-          $ref: '#/components/schemas/Household'
+          allOf:
+          - $ref: '#/components/schemas/Household'
+          readOnly: true
+        household_id:
+          type: integer
       required:
       - household
       - name
@@ -13748,9 +13713,12 @@ components:
         recipe:
           type: integer
         servings:
-          type: integer
-          maximum: 2147483647
-          minimum: -2147483648
+          type: number
+          format: double
+          maximum: 10000
+          minimum: -10000
+          exclusiveMaximum: true
+          exclusiveMinimum: true
           nullable: true
         rating:
           type: integer
@@ -14146,7 +14114,11 @@ components:
         is_freezer:
           type: boolean
         household:
-          $ref: '#/components/schemas/Household'
+          allOf:
+          - $ref: '#/components/schemas/Household'
+          readOnly: true
+        household_id:
+          type: integer
     PatchedInviteLink:
       type: object
       description: Adds nested create feature
@@ -14533,6 +14505,10 @@ components:
         filter:
           allOf:
           - $ref: '#/components/schemas/CustomFilter'
+          readOnly: true
+          nullable: true
+        filter_id:
+          type: integer
           nullable: true
         order:
           type: integer
@@ -14849,6 +14825,9 @@ components:
         ai_default_provider:
           allOf:
           - $ref: '#/components/schemas/AiProvider'
+          readOnly: true
+        ai_default_provider_id:
+          type: integer
           nullable: true
         space_setup_completed:
           type: boolean
@@ -15325,6 +15304,9 @@ components:
         default_meal_type:
           allOf:
           - $ref: '#/components/schemas/MealType'
+          readOnly: true
+        default_meal_type_id:
+          type: integer
           nullable: true
         filter_to_supermarket:
           type: boolean
@@ -15672,6 +15654,10 @@ components:
         filter:
           allOf:
           - $ref: '#/components/schemas/CustomFilter'
+          readOnly: true
+          nullable: true
+        filter_id:
+          type: integer
           nullable: true
         order:
           type: integer
@@ -15679,6 +15665,7 @@ components:
           minimum: -2147483648
       required:
       - created_by
+      - filter
       - name
       - shared
     RecipeBookEntry:
@@ -16054,10 +16041,16 @@ components:
           type: boolean
         version:
           type: string
+        email:
+          type: boolean
         unauthenticated_theme_from_space:
           type: integer
         force_theme_from_space:
           type: integer
+        enable_signup:
+          type: boolean
+        socialaccount_only:
+          type: boolean
         logo_color_32:
           type: string
           format: uri
@@ -16083,11 +16076,14 @@ components:
       required:
       - debug
       - disable_external_connectors
+      - email
+      - enable_signup
       - force_theme_from_space
       - hosted
       - imprint_url
       - privacy_url
       - shopping_min_autosync_interval
+      - socialaccount_only
       - terms_url
       - unauthenticated_theme_from_space
       - version
@@ -16554,12 +16550,16 @@ components:
         ai_default_provider:
           allOf:
           - $ref: '#/components/schemas/AiProvider'
+          readOnly: true
+        ai_default_provider_id:
+          type: integer
           nullable: true
         space_setup_completed:
           type: boolean
         household_setup_completed:
           type: boolean
       required:
+      - ai_default_provider
       - ai_monthly_credits_used
       - allow_sharing
       - created_at
@@ -17183,6 +17183,9 @@ components:
         default_meal_type:
           allOf:
           - $ref: '#/components/schemas/MealType'
+          readOnly: true
+        default_meal_type_id:
+          type: integer
           nullable: true
         filter_to_supermarket:
           type: boolean
@@ -17196,6 +17199,7 @@ components:
           type: boolean
           readOnly: true
       required:
+      - default_meal_type
       - food_children_exist
       - food_inherit_default
       - user
