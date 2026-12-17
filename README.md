@@ -46,7 +46,7 @@ See [CHANGELOG.md](CHANGELOG.md) for earlier releases.
 
 ## Why this server
 
-- **Full Tandoor 2.6 API coverage.** 306 typed tools, spanning every domain the Tandoor OpenAPI exposes. With the default settings, 46 are visible at startup.
+- **Full Tandoor 2.6 and 2.7 API coverage.** 306 typed tools, spanning every domain the Tandoor OpenAPI exposes. With the default settings, 46 are visible at startup.
 - **Resources + prompts, not just tools.** Read-only resources like `tandoor://meal-plan/this-week` and `tandoor://pantry/on-hand`, plus ready-made prompts (`plan_week`, `grocery_list_for_plan`, `what_can_i_make_tonight`). Most Tandoor MCP forks ship tools only.
 - **Slim-by-default responses.** A full recipe GET shrinks from ~20k characters to ~2k by stripping substitute trees, readonly timestamps, image URLs, etc. Pass `format: "full"` anywhere for the raw Tandoor response.
 - **Per-section tool settings.** One env var per section (recipes, meal plan, shopping, and so on) sets it. Tiered sections take `off`, `simple`, or `full`. Toggle sections take `off` or `on`. In stdio mode the LLM can turn a hidden section on mid-session with `enable_tool_group`. See [Tool sections](#tool-sections).
@@ -593,14 +593,14 @@ To save a file to disk instead, set `TANDOOR_MCP_DOWNLOAD_ROOT` to an existing f
 
 **Minimum:** Tandoor server 2.6.0.
 
-The 3.0.0 tools target the endpoints in the vendored Tandoor 2.6.15 OpenAPI spec (see `tandoor api specification.yaml`, `info.version` header). Older 2.x instances return 404 on the tools for newer endpoints, such as named shopping lists.
+The tools target the endpoints in the vendored Tandoor 2.7.9 OpenAPI spec (see `tandoor api specification.yaml`, `info.version` header). Older 2.x instances return 404 on the tools for newer endpoints, such as named shopping lists.
 
 To check your instance version from an LLM session:
 
 ```
 > Ask: what version of Tandoor am I connected to?
 > Claude calls: get_version
-> Returns: { mcp: "3.0.0", protocol: "...", tandoor: "2.6.15" }
+> Returns: { mcp: "3.0.0", protocol: "...", tandoor: "2.7.9" }
 ```
 
 The server also probes `/api/server-settings/current/` at boot and writes a WARNING to stderr if the connected instance is older than 2.6.0.
