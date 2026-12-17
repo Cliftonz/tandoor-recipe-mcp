@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## 3.5.4 / 2026-12-17
+
+### Fixed
+- **`update_user_preference` sets `default_meal_type_id` on Tandoor 2.7.0, 2.7.1 and 2.7.2.** Since 3.5.2, these calls reported success but changed nothing. These versions accept only `default_meal_type`, and the tool sent `default_meal_type_id`. The tool now sends `default_meal_type` to Tandoor 2.6 and 2.7.0 to 2.7.2, and `default_meal_type_id` to 2.7.3 and later.
+
+### Changed
+- **`create_recipe_book` and `update_recipe_book` send the filter as both `filter` and `filter_id`.** Clearing the default meal type with `update_user_preference` now sends null as both `default_meal_type` and `default_meal_type_id`. Results are the same on Tandoor 2.6.0 to 2.7.9. Tandoor 2.7.3 to 2.7.9 convert the old names to the new ones, and the tools no longer depend on that conversion.
+- **The README names Tandoor 2.6 and 2.7.** The OpenAPI spec in the repository, `tandoor api specification.yaml`, is now the one from Tandoor 2.7.9. The spec is not in the npm package.
+
+### Notes
+- From this release, provenance attestations also cover the SBOM, `SHA256SUMS` and the Docker image. Before, only the `.mcpb` had a GitHub attestation. The release also carries `tandoor-recipes-mcp.intoto.jsonl`, the signed provenance for the `.mcpb`, the SBOM and `SHA256SUMS`. The image attestation is pushed to GHCR, next to the cosign signature. See "Verify a release" in the README.
+- The e2e tests pass on Tandoor 2.6.0 and 2.7.9. The meal type fix was also tested on a real Tandoor 2.7.2 server.
+- No runtime dependency changed.
+
 ## 3.5.3 / 2026-12-16
 
 ### Fixed
