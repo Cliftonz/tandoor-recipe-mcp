@@ -31,14 +31,14 @@ async function stubPreference(response: object, version = '2.7.8') {
 const breakfast = { id: 4, name: 'Breakfast', order: 0, time: null, color: null, created_by: 1 };
 
 describe('user preference wire shape', () => {
-  it('on a 2.6 server sends default_meal_type_id as a bare integer default_meal_type', async () => {
-    const { client, seen } = await stubPreference({ user: { id: 1 }, default_meal_type: breakfast }, '2.6.0');
+  it.each(['2.6.0', '2.7.0', '2.7.2'])('on a %s server sends default_meal_type_id as a bare integer default_meal_type', async (version) => {
+    const { client, seen } = await stubPreference({ user: { id: 1 }, default_meal_type: breakfast }, version);
     await handleUpdateUserPreference(client, { user_id: 1, default_meal_type_id: 4 });
     expect(seen.method).toBe('PATCH');
     expect(seen.body).toEqual({ default_meal_type: 4 });
   });
 
-  it.each(['2.7.8', '2.8.0', 'unparseable'])('on a %s server sends only default_meal_type_id', async (version) => {
+  it.each(['2.7.3', '2.7.8', '2.7.10', '2.8.0', 'unparseable'])('on a %s server sends only default_meal_type_id', async (version) => {
     const { client, seen } = await stubPreference({ user: { id: 1 }, default_meal_type: breakfast }, version);
     await handleUpdateUserPreference(client, { user_id: 1, default_meal_type_id: 4 });
     expect(seen.method).toBe('PATCH');

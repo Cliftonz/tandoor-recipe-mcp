@@ -98,11 +98,11 @@ export async function handleUpdateUserPreference(
 ): Promise<string> {
   const { user_id, format, default_meal_type_id, ...rest } = args;
   const body: any = { ...rest };
-  // Tandoor 2.6 writes only default_meal_type; 2.7.8 writes default_meal_type_id.
+  // Tandoor up to 2.7.2 writes only default_meal_type; 2.7.3 and later write default_meal_type_id.
   if (default_meal_type_id === null) body.default_meal_type = body.default_meal_type_id = null;
   else if (default_meal_type_id !== undefined) {
     const { version } = await client.serverSettings.getCurrent();
-    body[version.startsWith('2.6.') ? 'default_meal_type' : 'default_meal_type_id'] = default_meal_type_id;
+    body[/^2\.(6\.|7\.[0-2]$)/.test(version) ? 'default_meal_type' : 'default_meal_type_id'] = default_meal_type_id;
   }
   assertNonEmptyBody(body);
   const r = await client.userPreferences.patchPreference(user_id, body);
