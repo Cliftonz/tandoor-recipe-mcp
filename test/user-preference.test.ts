@@ -45,10 +45,10 @@ describe('user preference wire shape', () => {
     expect(seen.body).toEqual({ default_meal_type_id: 4 });
   });
 
-  it('sends a null default_meal_type_id as default_meal_type: null without reading the server version', async () => {
+  it('sends a null default_meal_type_id as null default_meal_type and default_meal_type_id without reading the server version', async () => {
     const { client, seen } = await stubPreference({ user: { id: 1 }, default_meal_type: null });
     await handleUpdateUserPreference(client, { user_id: 1, default_meal_type_id: null });
-    expect(seen.body).toEqual({ default_meal_type: null });
+    expect(seen.body).toEqual({ default_meal_type: null, default_meal_type_id: null });
     expect(seen.urls).not.toContain('/api/server-settings/current/');
   });
 
