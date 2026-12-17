@@ -77,7 +77,7 @@ jobs:
       contents: write   # push tag + create release
       id-token: write   # npm Trusted Publishing OIDC + keyless cosign signing
       packages: write   # push image to GHCR
-      attestations: write   # build-provenance attestation for the .mcpb
+      attestations: write   # build-provenance attestations for release assets and image
     outputs:
       skip: ${{ steps.tagcheck.outputs.skip }}
     steps:
@@ -204,22 +204,36 @@ jobs:
           DIGEST: ${{ steps.image.outputs.digest }}
         run: cosign sign --yes "ghcr.io/cliftonz/tandoor-recipes-mcp@${DIGEST}"
 
-      - name: Attest mcpb build provenance
+      - name: Attest release asset provenance
+        id: attest
         if: steps.tagcheck.outputs.skip != 'true'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: tandoor-recipes-mcp.mcpb
+          subject-path: |
+            tandoor-recipes-mcp.mcpb
+            tandoor-recipes-mcp.cdx.json
+            SHA256SUMS
+
+      - name: Attest Docker image provenance
+        if: steps.tagcheck.outputs.skip != 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/cliftonz/tandoor-recipes-mcp
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true
 
       - name: Create GitHub release
         if: steps.tagcheck.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEW: ${{ needs.detect.outputs.version }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
+          cp "$BUNDLE" tandoor-recipes-mcp.intoto.jsonl
           if [ "${{ needs.detect.outputs.prerelease }}" = "true" ]; then
-            gh release create "v$NEW" --prerelease --generate-notes --target "$GITHUB_SHA" --title "v$NEW" tandoor-recipes-mcp.mcpb tandoor-recipes-mcp.cdx.json SHA256SUMS
+            gh release create "v$NEW" --prerelease --generate-notes --target "$GITHUB_SHA" --title "v$NEW" tandoor-recipes-mcp.mcpb tandoor-recipes-mcp.cdx.json SHA256SUMS tandoor-recipes-mcp.intoto.jsonl
           else
-            gh release create "v$NEW" --generate-notes --target "$GITHUB_SHA" --title "v$NEW" tandoor-recipes-mcp.mcpb tandoor-recipes-mcp.cdx.json SHA256SUMS
+            gh release create "v$NEW" --generate-notes --target "$GITHUB_SHA" --title "v$NEW" tandoor-recipes-mcp.mcpb tandoor-recipes-mcp.cdx.json SHA256SUMS tandoor-recipes-mcp.intoto.jsonl
           fi
 
   # Separate workflow so a registry failure can be retried from the Actions
