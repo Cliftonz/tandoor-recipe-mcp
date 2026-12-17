@@ -709,27 +709,27 @@ describe('recipe book handlers', () => {
     expect(createBook.mock.calls[0][0].shared).toEqual([{ id: 2 }, { id: 3 }]);
   });
 
-  it('handleCreateBook sends null filter when filter_id is null', async () => {
+  it('handleCreateBook sends null filter and filter_id when filter_id is null', async () => {
     const createBook = vi.fn(async (b) => ({ id: 1, ...b }));
     const client = { recipeBooks: { createBook } } as any;
     await handleCreateBook(client, { name: 'Weeknight', filter_id: null });
-    expect(createBook.mock.calls[0][0].filter).toBeNull();
+    expect(createBook.mock.calls[0][0]).toMatchObject({ filter: null, filter_id: null });
   });
 
-  it('handleCreateBook sends filter as a bare id', async () => {
+  it('handleCreateBook sends filter and filter_id as a bare id', async () => {
     const createBook = vi.fn(async (b) => ({ id: 1, ...b }));
     const client = { recipeBooks: { createBook } } as any;
     await handleCreateBook(client, { name: 'Weeknight', filter_id: 8 });
-    expect(createBook.mock.calls[0][0].filter).toBe(8);
+    expect(createBook.mock.calls[0][0]).toMatchObject({ filter: 8, filter_id: 8 });
   });
 
-  it('handleUpdateBook sends filter as a bare id and null clears it', async () => {
+  it('handleUpdateBook sends filter and filter_id as a bare id and null clears both', async () => {
     const patchBook = vi.fn(async (id, b) => ({ id, name: 'Weeknight', ...b }));
     const client = { recipeBooks: { patchBook } } as any;
     await handleUpdateBook(client, { id: 1, filter_id: 8 });
     await handleUpdateBook(client, { id: 1, filter_id: null });
-    expect(patchBook.mock.calls[0][1]).toEqual({ filter: 8 });
-    expect(patchBook.mock.calls[1][1]).toEqual({ filter: null });
+    expect(patchBook.mock.calls[0][1]).toEqual({ filter: 8, filter_id: 8 });
+    expect(patchBook.mock.calls[1][1]).toEqual({ filter: null, filter_id: null });
   });
 
   it('handleCreateBookEntry links a recipe to a book with both ids in the body', async () => {
