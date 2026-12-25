@@ -595,6 +595,13 @@ To save a file to disk instead, set `TANDOOR_MCP_DOWNLOAD_ROOT` to an existing f
 
 The tools target the endpoints in the vendored Tandoor 2.7.9 OpenAPI spec (see `tandoor api specification.yaml`, `info.version` header). Older 2.x instances return 404 on the tools for newer endpoints, such as named shopping lists.
 
+Tandoor 2.7.10 and 2.7.11 have two server bugs that make some tools fail with a 500 error:
+
+- Updating a user-space fails. This affects `assign_household` and `update_user_space`.
+- Adding a recipe to the shopping list fails. This affects `add_recipe_to_shopping_list`, and `create_meal_plan` with `addshopping: true`.
+
+The bugs are in Tandoor, not in this server. If you run either version, upgrade Tandoor to 2.7.12 or later.
+
 To check your instance version from an LLM session:
 
 ```
