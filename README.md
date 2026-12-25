@@ -598,7 +598,7 @@ The tools target the endpoints in the vendored Tandoor 2.7.9 OpenAPI spec (see `
 Tandoor 2.7.10 and 2.7.11 have two server bugs that make some tools fail with a 500 error:
 
 - Updating a user-space fails. This affects `assign_household` and `update_user_space`.
-- Adding a recipe to the shopping list fails. This affects `add_recipe_to_shopping_list`. It also affects `create_meal_plan`, `bulk_create_meal_plans`, and `auto_meal_plan` when `addshopping` is `true`.
+- Adding a recipe to the shopping list fails. This affects `add_recipe_to_shopping_list`. It also affects `create_meal_plan`, `bulk_create_meal_plans`, and `auto_meal_plan` when `addshopping` is `true`. On both versions, Tandoor saves the meal plan despite the error, so check your meal plans before you retry, or you may create a duplicate.
 
 The bugs are in Tandoor, not in this server. If you run either version, upgrade Tandoor to 2.7.12 or later.
 
