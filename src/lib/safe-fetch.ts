@@ -59,6 +59,20 @@ export interface SafeFetchOptions {
   env?: NodeJS.ProcessEnv;
 }
 
+const linkLocal = new net.BlockList();
+linkLocal.addSubnet('169.254.0.0', 16, 'ipv4');
+linkLocal.addSubnet('fe80::', 10, 'ipv6');
+
+const loopbackAndPrivate = new net.BlockList();
+loopbackAndPrivate.addSubnet('127.0.0.0', 8, 'ipv4');
+loopbackAndPrivate.addSubnet('10.0.0.0', 8, 'ipv4');
+loopbackAndPrivate.addSubnet('172.16.0.0', 12, 'ipv4');
+loopbackAndPrivate.addSubnet('192.168.0.0', 16, 'ipv4');
+loopbackAndPrivate.addSubnet('0.0.0.0', 8, 'ipv4');
+loopbackAndPrivate.addAddress('::1', 'ipv6');
+loopbackAndPrivate.addAddress('::', 'ipv6');
+loopbackAndPrivate.addSubnet('fc00::', 7, 'ipv6');
+
 /**
  * True when `ip` is in a forbidden range. Pure function, exposed for tests.
  *
@@ -67,35 +81,7 @@ export interface SafeFetchOptions {
  * (unique local, includes fc00::/8 and fd00::/8).
  */
 export function isPrivateIp(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const [a, b] = ip.split('.').map(Number) as [number, number, number, number];
-    if (a === 127) return true;          // loopback
-    if (a === 10) return true;            // private
-    if (a === 172 && b >= 16 && b <= 31) return true; // private
-    if (a === 192 && b === 168) return true;          // private
-    if (a === 169 && b === 254) return true;          // link-local (IMDS)
-    if (a === 0) return true;                          // unspecified
-    return false;
-  }
-  if (net.isIPv6(ip)) {
-    const lower = ip.toLowerCase();
-    if (lower === '::1') return true;     // loopback
-    if (lower === '::') return true;       // unspecified
-    if (isLinkLocalIPv6(lower)) return true;
-    if (lower.startsWith('fc') || lower.startsWith('fd')) return true; // fc00::/7 ULA
-    const v4 = ip.match(/::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/i);
-    if (v4 && isPrivateIp(v4[1]!)) return true;
-    return false;
-  }
-  // Not a parseable IP, so refuse to make a decision; treat as forbidden so a
-  // malformed input doesn't fall through to the network layer.
-  return true;
-}
-
-function isLinkLocalIPv6(lower: string): boolean {
-  // fe80::/10 covers fe80-febf in the first-byte high nibble.
-  return lower.startsWith('fe8') || lower.startsWith('fe9') ||
-         lower.startsWith('fea') || lower.startsWith('feb');
+  return isAlwaysForbidden(ip) || loopbackAndPrivate.check(ip, net.isIPv4(ip) ? 'ipv4' : 'ipv6');
 }
 
 /**
@@ -104,19 +90,7 @@ function isLinkLocalIPv6(lower: string): boolean {
  * case and represent the highest-value exfil target (instance credentials).
  */
 function isAlwaysForbidden(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const parts = ip.split('.').map(Number) as [number, number, number, number];
-    if (parts[0] === 169 && parts[1] === 254) return true; // link-local (IMDS)
-    return false;
-  }
-  if (net.isIPv6(ip)) {
-    const lower = ip.toLowerCase();
-    if (isLinkLocalIPv6(lower)) return true;
-    const v4 = ip.match(/::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/i);
-    if (v4 && isAlwaysForbidden(v4[1]!)) return true;
-    return false;
-  }
-  return true; // unparseable → conservative
+  return net.isIP(ip) === 0 || linkLocal.check(ip, net.isIPv4(ip) ? 'ipv4' : 'ipv6');
 }
 
 async function withTimeout<T>(p: Promise<T>, ms: number, msg: string): Promise<T> {
