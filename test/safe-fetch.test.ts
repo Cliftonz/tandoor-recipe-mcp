@@ -35,6 +35,13 @@ describe('isPrivateIp', () => {
     ['2001:4860:4860::8888', false],
     ['::ffff:127.0.0.1', true],
     ['::ffff:8.8.8.8', false],
+    ['::1%lo0', true],
+    ['::%lo0', true],
+    ['::ffff:127.0.0.1%lo0', true],
+    ['::ffff:10.0.0.1%en0', true],
+    ['fc::1', false],
+    ['fe8::1', false],
+    ['1::ffff:127.0.0.1', false],
     ['not-an-ip', true],
     ['', true],
   ];
