@@ -1,6 +1,6 @@
 // Unit tests for the SSRF guard.
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   isPrivateIp,
   safeFetch,
@@ -35,6 +35,13 @@ describe('isPrivateIp', () => {
     ['2001:4860:4860::8888', false],
     ['::ffff:127.0.0.1', true],
     ['::ffff:8.8.8.8', false],
+    ['::1%lo0', true],
+    ['::%lo0', true],
+    ['::ffff:127.0.0.1%lo0', true],
+    ['::ffff:10.0.0.1%en0', true],
+    ['fc::1', false],
+    ['fe8::1', false],
+    ['1::ffff:127.0.0.1', false],
     ['not-an-ip', true],
     ['', true],
   ];
@@ -94,6 +101,17 @@ describe('safeFetch: literal IP and scheme rejections', () => {
         .rejects.toThrow(/always-forbidden/);
     } finally {
       delete process.env.TANDOOR_MCP_ALLOW_PRIVATE_FETCH;
+    }
+  });
+
+  it('IPv4-mapped link-local is blocked even with TANDOOR_MCP_ALLOW_PRIVATE_FETCH=1', async () => {
+    const stubbedFetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('reached'));
+    try {
+      await expect(safeFetch('http://[::ffff:169.254.169.254]/', {}, {
+        env: { TANDOOR_MCP_ALLOW_PRIVATE_FETCH: '1', TANDOOR_MCP_TEST_SKIP_URL_CHECK: '1' },
+      })).rejects.toThrow(/always-forbidden/);
+    } finally {
+      stubbedFetch.mockRestore();
     }
   });
 
@@ -309,6 +327,10 @@ describe('assertPublicUrl: strict-mode pre-check', () => {
     } finally {
       delete process.env.TANDOOR_MCP_ALLOW_PRIVATE_FETCH;
     }
+  });
+
+  it('rejects a literal IPv4-mapped loopback address', async () => {
+    await expect(assertPublicUrl('http://[::ffff:127.0.0.1]/')).rejects.toThrow(/forbidden range/);
   });
 
   it('accepts a public URL', async () => {
