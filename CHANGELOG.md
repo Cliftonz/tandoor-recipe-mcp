@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## 3.5.5 / 2026-12-28
+
+### Security
+- **The private-network block on URL fetches now stops IPv4-mapped IPv6 addresses.** The server refuses to fetch URLs that point to loopback, private or link-local addresses. A URL with an IPv4-mapped IPv6 address, for example `http://[::ffff:127.0.0.1]/`, passed that check, because the check matched the text of the address instead of parsing it. The check now parses addresses numerically with Node's `net.BlockList`. Versions 1.4.0 to 3.5.4 are affected, in every tool that takes a URL to fetch. In remote mode (3.4.0 and later), the fetch of an OAuth client document used the same check, and a caller can trigger that fetch without signing in. That fetch accepts only `https` URLs with a valid certificate, follows no redirects and does not return the response body. Upgrade to 3.5.5. See [#124](https://github.com/Cliftonz/tandoor-recipe-mcp/pull/124).
+
+### Changed
+- **A few other addresses change with the same fix.** The old check blocked some addresses that are not private, such as `fc::1`, `fe8::1` and `1::ffff:127.0.0.1`. The server no longer blocks them. It now blocks loopback addresses that carry a zone id, such as `::1%lo0`.
+- **Runtime dependency updates:** @modelcontextprotocol/sdk 1.32.3 (from 1.32.2) and hono 4.13.28 (from 4.13.18). hono is a dependency of `@modelcontextprotocol/sdk`, and the server does not import it directly. The hono update includes the upstream fix for [GHSA-fchq-xxfc-3c5m](https://github.com/advisories/GHSA-fchq-xxfc-3c5m) in hono's AWS Lambda adapters. This server does not use those adapters.
+- **The README lists the tools that fail on Tandoor 2.7.10 and 2.7.11.** Two Tandoor bugs return a 500 when a tool updates a user-space or adds a recipe to the shopping list. Tandoor can save the change despite the error, so check before you retry. Tandoor 2.7.12 fixes both bugs. See [#122](https://github.com/Cliftonz/tandoor-recipe-mcp/pull/122).
+
+### Notes
+- The e2e tests pass on Tandoor 2.6.0 and 2.7.12.
+- Dev and CI-only updates: typescript 7.1.2, oxlint 1.99.0 and github/codeql-action 4.39.7. fast-check 5.0.1 is new, for a property test of the address check. They do not change the published package.
+
 ## 3.5.4 / 2026-12-17
 
 ### Fixed
